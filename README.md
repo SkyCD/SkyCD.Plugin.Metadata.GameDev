@@ -13,7 +13,7 @@ Open **Options → Plugins → Browse** in SkyCD 3. Search for **Game Engine Pro
 - [Godot project, imports, extensions, binary resources, and packs (`.godot`, `.import`, `.gdextension`, `.res`, `.scn`, `.pck`)](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/index.html)
 - [Unity serialized scenes and assets (`.unity`, `.prefab`, `.asset`, `.mat`, `.controller`, `.anim`, `.overrideController`, `.physicMaterial`, `.meta`)](https://docs.unity3d.com/Manual/FormatDescription.html)
 - [Unity asset packages (`.unitypackage`)](https://docs.unity3d.com/Manual/AssetPackages.html)
-- [Tiled maps, tilesets, and worlds (`.tmx`, `.tmj`, `.tsx`, `.tsj`, `.world`)](https://doc.mapeditor.org/en/stable/reference/)
+- [Tiled maps, tilesets, and worlds (`.tmx`, `.tmj`, `.tsx`, `.tsj`, `.world`)](https://doc.mapeditor.org/en/latest/reference/tmx-map-format/)
 - [LDtk projects and levels (`.ldtk`, `.ldtkl`)](https://ldtk.io/json/)
 - [Unreal Engine and UEFN projects, plugins, assets and Verse (`.uproject`, `.uplugin`, `.uasset`, `.umap`, `.verse`)](https://dev.epicgames.com/documentation/)
 - [Roblox place and model files (`.rbxl`, `.rbxm`, `.rbxlx`, `.rbxmx`)](https://dom.rojo.space/)
