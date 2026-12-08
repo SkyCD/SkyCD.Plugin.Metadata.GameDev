@@ -1,7 +1,6 @@
 using System;
 using AsepriteDotNet.Common;
 using SkiaSharp;
-using SkyCD.Plugin.Preview.Export;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 
@@ -66,14 +65,14 @@ internal static class PixelPreview
         var alpha = hasAlpha ?? HasAlpha(image);
         if (alpha)
         {
-            var png = PreviewArtifactEncoder.EncodePng(image);
+            using var pngData = image.Encode(SKEncodedImageFormat.Png, 100);
             contentType = "image/png";
-            return png;
+            return pngData?.ToArray();
         }
 
-        var jpeg = PreviewArtifactEncoder.EncodeJpeg(image, 85);
+        using var jpegData = image.Encode(SKEncodedImageFormat.Jpeg, 85);
         contentType = "image/jpeg";
-        return jpeg;
+        return jpegData?.ToArray();
     }
 
     /// <summary>Scales a decoded image so its longest edge fits the bound, never upscaling.</summary>
