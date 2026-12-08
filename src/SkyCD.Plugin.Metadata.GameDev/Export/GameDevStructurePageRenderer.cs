@@ -4,9 +4,8 @@ using System.Globalization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkiaSharp;
+using SkyCD.Plugin.Imaging;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.Plugin.Preview.Export;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Export;
 
@@ -43,21 +42,19 @@ internal sealed class GameDevStructurePageRenderer
 
     private static byte[]? RenderCore(GameDevFacts facts, int maxDimension, CancellationToken cancellationToken)
     {
-        using var page = SkiaPageRenderer.TryCreate(maxDimension);
+        using var page = DocumentThumbnailRenderer.TryCreate(maxDimension);
         if (page is null)
         {
             return null;
         }
 
-        var heading = page.GetFont(SKFontStyle.Bold);
-        var normal = page.GetFont(SKFontStyle.Normal);
-        DrawLine(page, heading, facts.Family + " \u2014 " + facts.Format, cancellationToken);
+        DrawLine(page, DocumentTextStyle.Bold, facts.Family + " \u2014 " + facts.Format, cancellationToken);
 
         var summary = BuildSummary(facts);
         foreach (var row in summary)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            DrawLine(page, normal, row, cancellationToken);
+            DrawLine(page, DocumentTextStyle.Regular, row, cancellationToken);
             if (page.IsFinished)
             {
                 return page.EncodePng();
@@ -66,11 +63,11 @@ internal sealed class GameDevStructurePageRenderer
 
         if (facts.PreviewRows.Count > 0)
         {
-            DrawLine(page, heading, "Names", cancellationToken);
+            DrawLine(page, DocumentTextStyle.Bold, "Names", cancellationToken);
             foreach (var row in facts.PreviewRows)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                DrawLine(page, normal, row, cancellationToken);
+                DrawLine(page, DocumentTextStyle.Regular, row, cancellationToken);
                 if (page.IsFinished)
                 {
                     break;
@@ -81,30 +78,14 @@ internal sealed class GameDevStructurePageRenderer
         return page.EncodePng();
     }
 
-    private static void DrawLine(SkiaPageRenderer page, SKFont font, string text, CancellationToken cancellationToken)
+    private static void DrawLine(
+        DocumentThumbnailRenderer page, DocumentTextStyle style, string text, CancellationToken cancellationToken)
     {
         text = text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n');
-        foreach (var token in SkiaPageText.TokenizePreservingNewlines(text))
+        if (page.TryDrawText(text, style, cancellationToken: cancellationToken))
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (token == "\n")
-            {
-                page.AdvanceLine();
-                if (page.IsFinished)
-                {
-                    return;
-                }
-
-                continue;
-            }
-
-            if (!page.TryDrawToken(font, token))
-            {
-                return;
-            }
+            page.AdvanceLine();
         }
-
-        page.AdvanceLine();
     }
 
     /// <summary>Builds the label lines shown above the name samples, omitting every absent fact.</summary>
