@@ -12,7 +12,7 @@
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
     </ItemGroup>
     <ItemGroup>
-        <!-- Shared with the other preview plugins: one page layout and one encode helper. -->
+        <PackageReference Include="SkyCD.Plugin.Imaging" Version="0.1.0"/>
     </ItemGroup>
     <ItemGroup>
         <!-- MIT: decodes Aseprite frames and layers. -->
