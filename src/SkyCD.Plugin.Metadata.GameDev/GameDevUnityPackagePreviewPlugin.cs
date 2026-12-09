@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
@@ -12,30 +13,42 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// package carries several assets. The image is passed through unchanged unless it exceeds the thumbnail
 /// bound, so no asset inside the package is decoded, imported or written.
 /// </summary>
-public sealed class GameDevUnityPackagePreviewPlugin : IMediaPreviewCapability
+public sealed class GameDevUnityPackagePreviewPlugin : IMetadataGatherer
 {
     private const int PreviewPriority = 20;
 
     public MediaDescriptor Descriptor =>
         new(GameDevSchema.UnityPackageExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority, IndexTimePreview: true);
+            Priority: PreviewPriority);
 
-    public Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Game Dev Unity Package Preview";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
+    public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
         cancellationToken.ThrowIfCancellationRequested();
 
-        var image = UnityPackageReader.TryReadLargestPreview(source, cancellationToken);
-        progress?.Report(new MediaProgress(1));
+        var image = UnityPackageReader.TryReadLargestPreview(input.Stream, cancellationToken);
+        input.Progress?.Report(new MediaProgress(1));
 
-        return Task.FromResult(image is null || image.Length == 0
-            ? new MediaPreviewResult([])
-            : new MediaPreviewResult([new MediaPreviewArtifact(ContentType(image), image)]));
+        if (image is null || image.Length == 0)
+            return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(ContentType(image), image);
+        return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 
     private static string ContentType(ReadOnlySpan<byte> image)

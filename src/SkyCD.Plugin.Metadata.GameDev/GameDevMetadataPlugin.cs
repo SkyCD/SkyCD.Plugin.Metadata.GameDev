@@ -18,28 +18,12 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// content that does not match the extension at all yields no result. Both cases leave the rest of the
 /// cataloguing pass untouched.
 /// </remarks>
-public sealed class GameDevMetadataPlugin : IMetadataGatherer, IMediaFormatProbe
+public sealed class GameDevMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => Descriptor.Schema.Id;
     public string DisplayName => "Game Dev Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
-
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
 
     private const int ProviderPriority = 10;
 
@@ -47,25 +31,26 @@ public sealed class GameDevMetadataPlugin : IMetadataGatherer, IMediaFormatProbe
         new(GameDevSchema.Extensions, GameDevSchema.ContentTypes, GameDevSchema.Metadata,
             Priority: ProviderPriority);
 
-    public ValueTask<bool> CanHandleAsync(MediaItem item, IMediaSource source,
-        CancellationToken cancellationToken) =>
-        GameDevProbe.AcceptsAsync(item, source, cancellationToken);
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
 
-        var facts = await GameDevReader.ReadAsync(item, source, cancellationToken).ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.9));
+        var facts = await GameDevReader.ReadAsync(System.IO.Path.GetExtension(input.FileName)!, input.Stream,
+            cancellationToken).ConfigureAwait(false);
+        input.Progress?.Report(new MediaProgress(0.9));
+        if (facts is not null)
+            GameDevValueProjection.Write(facts, properties);
 
-        List<MediaMetadataValue> values = facts is null ? [] : GameDevValueProjection.Build(facts);
-
-        progress?.Report(new MediaProgress(1));
-        return new MediaExtractionResult(values);
+        input.Progress?.Report(new MediaProgress(1));
+        return facts is null ? MetadataGatheringResult.Skip(SourceId) : MetadataGatheringResult.Success(SourceId);
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
@@ -11,7 +12,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// Publishes the JPEG thumbnail a Wicked Engine scene embeds after its header. Only the header and the declared
 /// thumbnail bytes are read, so a large scene never has to fit in the read budget.
 /// </summary>
-public sealed class GameDevWickedScenePreviewPlugin : IMediaPreviewCapability
+public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
 {
     internal const string JpegContentType = "image/jpeg";
 
@@ -19,27 +20,39 @@ public sealed class GameDevWickedScenePreviewPlugin : IMediaPreviewCapability
 
     public MediaDescriptor Descriptor =>
         new(GameDevSchema.WickedExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority, IndexTimePreview: true);
+            Priority: PreviewPriority);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Game Dev Wicked Scene Preview";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
 
         var (data, _) = await GameDevSource
-            .ReadPrefixAsync(source, GameDevLimits.MaxArtifactBytes + 16, cancellationToken)
+            .ReadPrefixAsync(input.Stream, GameDevLimits.MaxArtifactBytes + 16, cancellationToken)
             .ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.6));
+        input.Progress?.Report(new MediaProgress(0.6));
 
         var image = WickedReader.TryReadThumbnail(data);
-        progress?.Report(new MediaProgress(1));
+        input.Progress?.Report(new MediaProgress(1));
 
-        return image is null || image.Length == 0
-            ? new MediaPreviewResult([])
-            : new MediaPreviewResult([new MediaPreviewArtifact(JpegContentType, image)]);
+        if (image is null || image.Length == 0)
+            return MetadataGatheringResult.Skip(SourceId);
+
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(JpegContentType, image);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

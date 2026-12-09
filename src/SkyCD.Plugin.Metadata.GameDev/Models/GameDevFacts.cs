@@ -154,7 +154,6 @@ internal static class GameDevLimits
     internal const int MaxTextBytes = 4 * 1024 * 1024;
 
     /// <summary>Maximum bytes inspected by the shared-extension probe.</summary>
-    internal const int MaxProbeBytes = 64 * 1024;
 
     /// <summary>Maximum bytes buffered for tools that need the whole document (Aseprite, ZIP previews).</summary>
     internal const int MaxWholeSourceBytes = 16 * 1024 * 1024;

@@ -1,8 +1,8 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 
@@ -13,13 +13,12 @@ namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 /// </summary>
 internal static class GameDevReader
 {
-    internal static async Task<GameDevFacts?> ReadAsync(MediaItem item, IMediaSource source,
+    internal static async Task<GameDevFacts?> ReadAsync(string extension, Stream source,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(source);
 
-        var extension = item.Extension.ToLowerInvariant();
+        extension = extension.ToLowerInvariant();
         try
         {
             return await ReadCoreAsync(extension, source, cancellationToken).ConfigureAwait(false);
@@ -34,7 +33,7 @@ internal static class GameDevReader
         }
     }
 
-    private static async Task<GameDevFacts?> ReadCoreAsync(string extension, IMediaSource source,
+    private static async Task<GameDevFacts?> ReadCoreAsync(string extension, Stream source,
         CancellationToken cancellationToken)
     {
         switch (extension)
@@ -178,10 +177,10 @@ internal static class GameDevReader
     }
 
     /// <summary>
-    /// Dispatches a shared extension by its content, using the same classifier as the format probe, so a
+    /// Dispatches a shared extension by its content, using the bounded classifier, so a
     /// foreign file never reaches an engine reader and two engines can claim one extension.
     /// </summary>
-    private static async Task<GameDevFacts?> ReadSharedAsync(string extension, IMediaSource source,
+    private static async Task<GameDevFacts?> ReadSharedAsync(string extension, Stream source,
         CancellationToken cancellationToken)
     {
         var (data, truncated) = await ReadPrefixAsync(source, GameDevLimits.MaxTextBytes, cancellationToken)
@@ -206,7 +205,7 @@ internal static class GameDevReader
         };
     }
 
-    private static async Task<GameDevFacts?> ReadTextFamilyAsync(string extension, IMediaSource source,
+    private static async Task<GameDevFacts?> ReadTextFamilyAsync(string extension, Stream source,
         CancellationToken cancellationToken)
     {
         var (data, truncated) = await ReadPrefixAsync(source, GameDevLimits.MaxTextBytes, cancellationToken)
@@ -329,11 +328,11 @@ internal static class GameDevReader
         text.Contains(".png", StringComparison.OrdinalIgnoreCase)
         && (text.Contains("format:", StringComparison.Ordinal) || text.Contains("size:", StringComparison.Ordinal));
 
-    private static Task<(byte[] Data, bool Truncated)> ReadPrefixAsync(IMediaSource source, int maxBytes,
+    private static Task<(byte[] Data, bool Truncated)> ReadPrefixAsync(Stream source, int maxBytes,
         CancellationToken cancellationToken) =>
         GameDevSource.ReadPrefixAsync(source, maxBytes, cancellationToken);
 
-    private static Task<(byte[] Data, bool Truncated)> ReadWholeAsync(IMediaSource source,
+    private static Task<(byte[] Data, bool Truncated)> ReadWholeAsync(Stream source,
         CancellationToken cancellationToken) =>
         GameDevSource.ReadWholeAsync(source, GameDevLimits.MaxWholeSourceBytes, cancellationToken);
 }

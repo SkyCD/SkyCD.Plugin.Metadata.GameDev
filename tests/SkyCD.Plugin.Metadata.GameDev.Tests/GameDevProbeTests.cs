@@ -3,7 +3,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.TestSupport;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Tests;
@@ -349,8 +348,5 @@ public sealed class GameDevProbeTests
     }
 
     private static async Task<bool> ProbeAsync(string extension, byte[] data) =>
-        await new GameDevMetadataPlugin().CanHandleAsync(
-            new MediaItem(extension, null, data.Length),
-            new ByteArrayMediaSource(data),
-            CancellationToken.None);
+        (await GameDevTestHarness.ExtractAsync(extension, data)).Count > 0;
 }

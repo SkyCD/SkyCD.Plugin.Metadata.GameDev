@@ -1,10 +1,7 @@
 using System;
 using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Xml;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 
@@ -37,23 +34,6 @@ internal static class GameDevProbe
 {
     /// <summary>Bytes inspected for a root marker when the prefix is too short to parse as a whole document.</summary>
     private const int MarkerWindow = 4096;
-
-    /// <summary>True when the provider should extract the item; only shared extensions are inspected.</summary>
-    internal static async ValueTask<bool> AcceptsAsync(MediaItem item, IMediaSource source,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
-
-        if (!GameDevSchema.IsSharedExtension(item.Extension))
-        {
-            return true;
-        }
-
-        var (data, _) = await GameDevSource
-            .ReadPrefixAsync(source, GameDevLimits.MaxProbeBytes, cancellationToken).ConfigureAwait(false);
-        return Classify(item.Extension, data, GameDevSource.DecodeText(data)) != GameDevFormatKind.Unknown;
-    }
 
     internal static GameDevFormatKind Classify(string extension, ReadOnlySpan<byte> data, string text)
     {

@@ -3,7 +3,6 @@ using System.IO;
 using System.Threading;
 using SkyCD.Plugin.Metadata.GameDev.Exceptions;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 
@@ -78,7 +77,7 @@ internal static class GameMakerReader
         }
     }
 
-    internal static GameDevFacts? ReadArchive(IMediaSource source, CancellationToken cancellationToken,
+    internal static GameDevFacts? ReadArchive(Stream source, CancellationToken cancellationToken,
         out byte[]? projectBytes)
     {
         projectBytes = null;
