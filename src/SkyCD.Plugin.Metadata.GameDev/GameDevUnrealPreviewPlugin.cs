@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
@@ -12,7 +13,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// through unchanged; a package without a thumbnail table, or with an entry that does not validate against the
 /// file length, yields no artifact.
 /// </summary>
-public sealed class GameDevUnrealPreviewPlugin : IMediaPreviewCapability
+public sealed class GameDevUnrealPreviewPlugin : IMetadataGatherer
 {
     internal const string PngContentType = "image/png";
     internal const string JpegContentType = "image/jpeg";
@@ -21,38 +22,49 @@ public sealed class GameDevUnrealPreviewPlugin : IMediaPreviewCapability
 
     public MediaDescriptor Descriptor =>
         new(GameDevSchema.UnrealExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority, IndexTimePreview: true);
+            Priority: PreviewPriority);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Game Dev Unreal Preview";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
 
         var (data, truncated) = await GameDevSource
-            .ReadWholeAsync(source, GameDevLimits.MaxWholeSourceBytes, cancellationToken)
+            .ReadWholeAsync(input.Stream, GameDevLimits.MaxWholeSourceBytes, cancellationToken)
             .ConfigureAwait(false);
-        progress?.Report(new MediaProgress(0.6));
+        input.Progress?.Report(new MediaProgress(0.6));
 
         if (truncated || data.Length == 0)
         {
-            return new MediaPreviewResult([]);
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         var image = UnrealReader.TryReadThumbnail(data);
-        progress?.Report(new MediaProgress(1));
+        input.Progress?.Report(new MediaProgress(1));
 
         if (image is null || image.Length == 0)
         {
-            return new MediaPreviewResult([]);
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         var contentType = GameDevSource.StartsWith(image, 0x89, 0x50, 0x4E, 0x47)
             ? PngContentType
             : JpegContentType;
-        return new MediaPreviewResult([new MediaPreviewArtifact(contentType, image)]);
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(contentType, image);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

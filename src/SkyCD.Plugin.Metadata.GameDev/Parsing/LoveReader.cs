@@ -5,7 +5,6 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using SkyCD.Plugin.Metadata.GameDev.Exceptions;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 
@@ -15,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 /// </summary>
 internal static partial class LoveReader
 {
-    internal static GameDevFacts? Read(IMediaSource source, CancellationToken cancellationToken)
+    internal static GameDevFacts? Read(Stream source, CancellationToken cancellationToken)
     {
         try
         {

@@ -7,7 +7,6 @@ using System.Threading;
 using SkiaSharp;
 using SkyCD.Plugin.Metadata.GameDev.Exceptions;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 
@@ -17,15 +16,14 @@ namespace SkyCD.Plugin.Metadata.GameDev.Parsing;
 /// </summary>
 internal static class UnityPackageReader
 {
-    internal static GameDevFacts? Read(IMediaSource source, CancellationToken cancellationToken)
+    internal static GameDevFacts? Read(Stream source, CancellationToken cancellationToken)
     {
         var facts = new GameDevFacts { Family = "Unity", Format = "Unity package" };
         GameDevLimitsGuard guard = new();
 
         try
         {
-            using var compressed = new GZipStream(new MediaSourceStream(source, cancellationToken),
-                CompressionMode.Decompress);
+            using var compressed = new GZipStream(source, CompressionMode.Decompress, leaveOpen: true);
             using var reader = new TarReader(compressed);
             var entries = 0;
             var assets = 0;
@@ -69,7 +67,7 @@ internal static class UnityPackageReader
     }
 
     /// <summary>Returns the largest preview PNG in the package as a pass-through artifact.</summary>
-    internal static byte[]? TryReadLargestPreview(IMediaSource source, CancellationToken cancellationToken)
+    internal static byte[]? TryReadLargestPreview(Stream source, CancellationToken cancellationToken)
     {
         byte[]? best = null;
         long bestArea = 0;
@@ -78,8 +76,7 @@ internal static class UnityPackageReader
 
         try
         {
-            using var compressed = new GZipStream(new MediaSourceStream(source, cancellationToken),
-                CompressionMode.Decompress);
+            using var compressed = new GZipStream(source, CompressionMode.Decompress, leaveOpen: true);
             using var reader = new TarReader(compressed);
             var entries = 0;
 

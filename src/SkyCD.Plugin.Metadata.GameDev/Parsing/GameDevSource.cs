@@ -4,7 +4,6 @@ using System.IO.Compression;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Metadata.GameDev.Exceptions;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 
@@ -18,32 +17,29 @@ internal static class GameDevSource
 
     /// <summary>Reads up to <paramref name="maxBytes"/> leading bytes and reports whether the source is longer.</summary>
     internal static async Task<(byte[] Data, bool Truncated)> ReadPrefixAsync(
-        IMediaSource source, int maxBytes, CancellationToken cancellationToken)
+        Stream source, int maxBytes, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(source);
-
-        var length = (int)Math.Min(source.Length, maxBytes);
+        var length = source.CanSeek ? (int)Math.Min(source.Length - source.Position, maxBytes) : maxBytes;
         var data = new byte[length];
-        var read = 0;
-        while (read < length)
+        var read = await source.ReadAtLeastAsync(data, length, throwOnEndOfStream: false, cancellationToken)
+            .ConfigureAwait(false);
+        if (read < length)
         {
-            var chunk = await source.ReadAsync(read, Math.Min(length - read, 1 << 20), cancellationToken)
-                .ConfigureAwait(false);
-            if (chunk.Length == 0)
-            {
-                break;
-            }
-
-            chunk.Span.CopyTo(data.AsSpan(read));
-            read += chunk.Length;
+            return (data[..read], source.CanSeek);
         }
 
-        return read == length ? (data, source.Length > length) : (data[..read], true);
+        if (source.CanSeek)
+        {
+            return (data, source.Position < source.Length);
+        }
+
+        var extra = new byte[1];
+        return (data, await source.ReadAsync(extra, cancellationToken).ConfigureAwait(false) != 0);
     }
 
     /// <summary>Reads the whole source when it fits the bound; otherwise reports truncation.</summary>
     internal static Task<(byte[] Data, bool Truncated)> ReadWholeAsync(
-        IMediaSource source, int maxBytes, CancellationToken cancellationToken) =>
+        Stream source, int maxBytes, CancellationToken cancellationToken) =>
         ReadPrefixAsync(source, maxBytes, cancellationToken);
 
     /// <summary>Decodes UTF-8 text and strips a byte order mark.</summary>
@@ -82,8 +78,24 @@ internal static class GameDevSource
     }
 
     /// <summary>Opens a ZIP container from the bounded source; callers dispose it.</summary>
-    internal static ZipArchive OpenZip(IMediaSource source, CancellationToken cancellationToken) =>
-        new(new MediaSourceStream(source, cancellationToken), ZipArchiveMode.Read, leaveOpen: false);
+    internal static ZipArchive OpenZip(Stream source, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (source.CanSeek)
+        {
+            return new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+        }
+
+        // ZipArchive buffers forward-only streams. Bound that buffering before opening the archive.
+        var (data, truncated) = ReadWholeAsync(source, GameDevLimits.MaxWholeSourceBytes, cancellationToken)
+            .GetAwaiter().GetResult();
+        if (truncated)
+        {
+            throw new GameDevLimitExceededException();
+        }
+
+        return new ZipArchive(new MemoryStream(data, writable: false), ZipArchiveMode.Read);
+    }
 
     /// <summary>Finds the entry whose full name equals <paramref name="name"/>, ignoring directory case.</summary>
     internal static ZipArchiveEntry? FindEntry(ZipArchive archive, string name)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Models;
 
@@ -9,12 +8,11 @@ namespace SkyCD.Plugin.Metadata.GameDev.Models;
 /// </summary>
 internal static class GameDevValueProjection
 {
-    internal static List<MediaMetadataValue> Build(GameDevFacts facts)
+    internal static void Write(GameDevFacts facts, IDictionary<string, object> values)
     {
-        var values = new List<MediaMetadataValue>();
         if (facts.Family.Length == 0 || facts.Format.Length == 0)
         {
-            return values;
+            return;
         }
 
         AddText(values, GameDevSchema.Family, facts.Family);
@@ -32,13 +30,12 @@ internal static class GameDevValueProjection
         // A valid document needs no flag; only a recognized-but-invalid one carries the explicit state.
         if (facts.Valid == false)
         {
-            values.Add(new MediaMetadataValue(GameDevSchema.Valid, MediaMetadataType.Boolean, Boolean: false));
+            values[GameDevSchema.Valid] = false;
         }
 
         if (facts.ScanIncomplete)
         {
-            values.Add(new MediaMetadataValue(GameDevSchema.ScanIncomplete, MediaMetadataType.Boolean,
-                Boolean: true));
+            values[GameDevSchema.ScanIncomplete] = true;
         }
 
         AddInteger(values, GameDevSchema.NodeCount, facts.NodeCount);
@@ -78,46 +75,43 @@ internal static class GameDevValueProjection
 
         if (facts.HasThumbnail)
         {
-            values.Add(new MediaMetadataValue(GameDevSchema.HasThumbnail, MediaMetadataType.Boolean,
-                Boolean: true));
+            values[GameDevSchema.HasThumbnail] = true;
         }
 
         AddList(values, GameDevSchema.AnimationNames, facts.AnimationNames);
         AddList(values, GameDevSchema.NameSamples, facts.NameSamples);
         AddList(values, GameDevSchema.TilesetNames, facts.TilesetNames);
-        return values;
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? value)
+    private static void AddText(IDictionary<string, object> values, string key, string? value)
     {
         if (!string.IsNullOrWhiteSpace(value))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: value));
+            values[key] = value;
         }
     }
 
-    private static void AddInteger(List<MediaMetadataValue> values, string key, long? value)
+    private static void AddInteger(IDictionary<string, object> values, string key, long? value)
     {
         if (value.HasValue)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Integer, Integer: value.Value));
+            values[key] = value.Value;
         }
     }
 
-    private static void AddBoolean(List<MediaMetadataValue> values, string key, bool? value)
+    private static void AddBoolean(IDictionary<string, object> values, string key, bool? value)
     {
         if (value.HasValue)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Boolean, Boolean: value.Value));
+            values[key] = value.Value;
         }
     }
 
-    private static void AddList(List<MediaMetadataValue> values, string key, List<string> entries)
+    private static void AddList(IDictionary<string, object> values, string key, List<string> entries)
     {
         if (entries.Count > 0)
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text,
-                Text: string.Join("; ", entries)));
+            values[key] = string.Join("; ", entries);
         }
     }
 }

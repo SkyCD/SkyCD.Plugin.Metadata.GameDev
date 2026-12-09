@@ -1,43 +1,46 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.TestSupport;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Tests;
 
 /// <summary>Sends a fixture through the public capability exactly as the host would and indexes the values.</summary>
 internal static class GameDevTestHarness
 {
-    internal static async Task<Dictionary<string, MediaMetadataValue>> ExtractAsync(string extension,
-        byte[] data)
+    internal static async Task<Dictionary<string, object>> ExtractAsync(string extension, byte[] data) =>
+        await GatherAsync(new GameDevMetadataPlugin(), extension, data).ConfigureAwait(false);
+
+    internal static Task<Dictionary<string, object>> ExtractAsync(string extension, string text) =>
+        ExtractAsync(extension, GameDevFixtures.Utf8(text));
+
+    internal static async Task<MediaPreviewArtifact[]> PreviewAsync(IMetadataGatherer plugin, string extension, byte[] data)
     {
-        var plugin = new GameDevMetadataPlugin();
-        var result = await plugin
-            .ExtractAsync(new MediaItem(extension, null, data.Length), new ByteArrayMediaSource(data), null,
-                CancellationToken.None)
-            .ConfigureAwait(false);
-        return result.Values.ToDictionary(value => value.Key, StringComparer.Ordinal);
+        var values = await GatherAsync(plugin, extension, data).ConfigureAwait(false);
+        return values.TryGetValue(MetadataPropertyNames.Preview, out var value) && value is MediaPreviewArtifact image
+            ? [image]
+            : [];
     }
 
-    internal static async Task<Dictionary<string, MediaMetadataValue>> ExtractAsync(string extension,
-        string text) => await ExtractAsync(extension, GameDevFixtures.Utf8(text)).ConfigureAwait(false);
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer plugin, string extension, byte[] data)
+    {
+        var name = "fixture" + extension;
+        using var input = new MetadataGatheringInput(name, new MemoryStream(data, writable: false));
+        var values = new Dictionary<string, object>(StringComparer.Ordinal);
+        await plugin.GatherAsync(MetadataTarget.Text(name), values, input, CancellationToken.None).ConfigureAwait(false);
+        return values;
+    }
 
-    internal static Task<MediaPreviewResult> PreviewAsync(IMediaPreviewCapability plugin, string extension,
-        byte[] data) =>
-        plugin.GeneratePreviewAsync(new MediaItem(extension, null, data.Length), new ByteArrayMediaSource(data),
-            null, CancellationToken.None);
+    internal static string? Text(this Dictionary<string, object> values, string key) =>
+        values.GetValueOrDefault(key) as string;
 
-    internal static string? Text(this Dictionary<string, MediaMetadataValue> values, string key) =>
-        values.TryGetValue(key, out var value) ? value.Text : null;
+    internal static long? Integer(this Dictionary<string, object> values, string key) =>
+        values.GetValueOrDefault(key) as long?;
 
-    internal static long? Integer(this Dictionary<string, MediaMetadataValue> values, string key) =>
-        values.TryGetValue(key, out var value) ? value.Integer : null;
-
-    internal static bool? Boolean(this Dictionary<string, MediaMetadataValue> values, string key) =>
-        values.TryGetValue(key, out var value) ? value.Boolean : null;
+    internal static bool? Boolean(this Dictionary<string, object> values, string key) =>
+        values.GetValueOrDefault(key) as bool?;
 
     internal static byte[] Repeat(string text, int times)
     {

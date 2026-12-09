@@ -458,13 +458,15 @@ public sealed class GameDevMetadataPluginTests
     [Fact]
     public void Projection_omits_absent_values_and_only_flags_invalid_documents()
     {
-        var valid = GameDevValueProjection.Build(new GameDevFacts { Family = "Unit", Format = "Test" });
-        var invalid = GameDevValueProjection.Build(new GameDevFacts
+        var valid = new Dictionary<string, object>();
+        GameDevValueProjection.Write(new GameDevFacts { Family = "Unit", Format = "Test" }, valid);
+        var invalid = new Dictionary<string, object>();
+        GameDevValueProjection.Write(new GameDevFacts
         {
             Family = "Unit",
             Format = "Test",
             Valid = false
-        });
+        }, invalid);
 
         Assert.Equal(2, valid.Count);
         Assert.Equal(3, invalid.Count);
@@ -473,7 +475,7 @@ public sealed class GameDevMetadataPluginTests
     }
 
     [Fact]
-    public async Task List_values_are_bounded_and_joined_with_semicolons()
+    public void List_values_are_bounded_and_joined_with_semicolons()
     {
         var facts = new GameDevFacts { Family = "Unit", Format = "Test" };
         for (var index = 0; index < 40; index++)
@@ -481,8 +483,9 @@ public sealed class GameDevMetadataPluginTests
             facts.AddNameSample("Name" + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
 
-        var values = GameDevValueProjection.Build(facts);
-        var names = values.Single(value => value.Key == GameDevSchema.NameSamples).Text;
+        var values = new Dictionary<string, object>();
+        GameDevValueProjection.Write(facts, values);
+        var names = values.Text(GameDevSchema.NameSamples);
 
         Assert.NotNull(names);
         Assert.Equal(20, names!.Split("; ").Length);

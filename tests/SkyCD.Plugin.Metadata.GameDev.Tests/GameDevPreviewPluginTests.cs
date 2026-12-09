@@ -10,9 +10,9 @@ namespace SkyCD.Plugin.Metadata.GameDev.Tests;
 public sealed class GameDevPreviewPluginTests
 {
     [Fact]
-    public void Pixel_preview_descriptors_are_index_time_and_claim_only_their_own_extensions()
+    public void Pixel_preview_descriptors_are_standard_and_claim_only_their_own_extensions()
     {
-        IMediaPreviewCapability[] plugins =
+        IMetadataGatherer[] plugins =
         [
             new GameDevAsepritePreviewPlugin(),
             new GameDevUnityPackagePreviewPlugin(),
@@ -23,10 +23,9 @@ public sealed class GameDevPreviewPluginTests
 
         Assert.All(plugins, plugin =>
         {
-            Assert.True(plugin.Descriptor.IndexTimePreview);
-            Assert.False(plugin.Descriptor.IsOptIn);
-            Assert.Equal(GameDevSchema.PreviewSchemaId, plugin.Descriptor.Schema.Id);
-            Assert.NotEmpty(plugin.Descriptor.Extensions);
+            Assert.False(plugin.FileDescriptor!.IsOptIn);
+            Assert.Equal(GameDevSchema.PreviewSchemaId, plugin.FileDescriptor!.Schema.Id);
+            Assert.NotEmpty(plugin.FileDescriptor!.Extensions);
         });
 
         Assert.Equal(new[] { ".aseprite", ".ase" }, new GameDevAsepritePreviewPlugin().Descriptor.Extensions);
@@ -41,7 +40,7 @@ public sealed class GameDevPreviewPluginTests
     {
         var descriptor = new GameDevStructurePreviewPlugin().Descriptor;
 
-        Assert.False(descriptor.IndexTimePreview);
+        Assert.True(descriptor.IsOptIn);
         Assert.Contains(".tscn", descriptor.Extensions);
         Assert.Contains(".uproject", descriptor.Extensions);
         Assert.Contains(".unity", descriptor.Extensions);
@@ -57,7 +56,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevUnityPackagePreviewPlugin(),
             ".unitypackage", package);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.Single(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.True(artifact.Data.Span.SequenceEqual(png));
     }
@@ -69,7 +68,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevUnityPackagePreviewPlugin(),
             ".unitypackage", withoutPreview);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -79,7 +78,7 @@ public sealed class GameDevPreviewPluginTests
         var package = GameDevFixtures.UnrealPackage(thumbnail: thumbnail);
         var result = await GameDevTestHarness.PreviewAsync(new GameDevUnrealPreviewPlugin(), ".uasset", package);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.Single(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.True(artifact.Data.Span.SequenceEqual(thumbnail));
     }
@@ -91,7 +90,7 @@ public sealed class GameDevPreviewPluginTests
         var package = GameDevFixtures.UnrealPackage(thumbnail: jpeg);
         var result = await GameDevTestHarness.PreviewAsync(new GameDevUnrealPreviewPlugin(), ".umap", package);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.Single(result);
         Assert.Equal("image/jpeg", artifact.ContentType);
     }
 
@@ -103,7 +102,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevWickedScenePreviewPlugin(),
             ".wiscene", scene);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.Single(result);
         Assert.Equal("image/jpeg", artifact.ContentType);
         Assert.True(artifact.Data.Span.SequenceEqual(jpeg));
     }
@@ -115,7 +114,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevWickedScenePreviewPlugin(),
             ".wiscene", scene);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -124,7 +123,7 @@ public sealed class GameDevPreviewPluginTests
         var xnb = GameDevFixtures.XnbTexture(4, 4);
         var result = await GameDevTestHarness.PreviewAsync(new GameDevXnbPreviewPlugin(), ".xnb", xnb);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.Single(result);
         Assert.StartsWith("image/", artifact.ContentType, StringComparison.Ordinal);
         Assert.True(artifact.Data.Length > 0);
     }
@@ -135,7 +134,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevXnbPreviewPlugin(), ".xnb",
             GameDevFixtures.XnbCompressed());
 
-        Assert.Empty(result.Artifacts);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -144,7 +143,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevAsepritePreviewPlugin(), ".aseprite",
             GameDevFixtures.Utf8("not an aseprite file"));
 
-        Assert.Empty(result.Artifacts);
+        Assert.Empty(result);
     }
 
     [Fact]
@@ -153,7 +152,7 @@ public sealed class GameDevPreviewPluginTests
         var scene = GameDevFixtures.Utf8(GameDevFixtures.GodotScene);
         var result = await GameDevTestHarness.PreviewAsync(new GameDevStructurePreviewPlugin(), ".tscn", scene);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.Single(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.True(artifact.Data.Length > 8);
         Assert.Equal(0x89, artifact.Data.Span[0]);
@@ -167,8 +166,8 @@ public sealed class GameDevPreviewPluginTests
         var garbage = await GameDevTestHarness.PreviewAsync(new GameDevStructurePreviewPlugin(), ".c3p",
             new byte[] { 1, 2, 3, 4 });
 
-        Assert.Empty(foreign.Artifacts);
-        Assert.Empty(garbage.Artifacts);
+        Assert.Empty(foreign);
+        Assert.Empty(garbage);
     }
 
     [Fact]
