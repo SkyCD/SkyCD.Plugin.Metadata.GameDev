@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -47,7 +48,7 @@ public sealed class GameDevUnityPackagePreviewPlugin : IMetadataGatherer
         if (image is null || image.Length == 0)
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(ContentType(image), image);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ContentType(image), image);
         return Task.FromResult(MetadataGatheringResult.Success(SourceId));
     }
 

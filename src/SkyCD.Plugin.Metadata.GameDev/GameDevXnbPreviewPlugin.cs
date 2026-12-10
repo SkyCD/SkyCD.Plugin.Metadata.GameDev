@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -56,7 +57,7 @@ public sealed class GameDevXnbPreviewPlugin : IMetadataGatherer
         if (image is null || image.Length == 0)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(contentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(contentType, image);
         return MetadataGatheringResult.Success(SourceId);
     }
 }
