@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -64,7 +65,7 @@ public sealed class GameDevUnrealPreviewPlugin : IMetadataGatherer
         var contentType = GameDevSource.StartsWith(image, 0x89, 0x50, 0x4E, 0x47)
             ? PngContentType
             : JpegContentType;
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(contentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(contentType, image);
         return MetadataGatheringResult.Success(SourceId);
     }
 }

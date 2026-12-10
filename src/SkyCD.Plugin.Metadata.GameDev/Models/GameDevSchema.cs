@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -22,7 +23,7 @@ public static class GameDevSchema
     public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.gamedev.preview";
-    public const int PreviewSchemaVersion = 1;
+    public const int PreviewSchemaVersion = 2;
 
     public const string Family = "Family";
     public const string Format = "Format";
@@ -211,5 +212,5 @@ public static class GameDevSchema
 
     /// <summary>Schema for the image published by preview gatherers.</summary>
     public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion,
-        [new(MetadataPropertyNames.Preview)]);
+        [new(KnownPropertyKeys.Thumbnail)]);
 }

@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -52,7 +53,7 @@ public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
         if (image is null || image.Length == 0)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(JpegContentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(JpegContentType, image);
         return MetadataGatheringResult.Success(SourceId);
     }
 }
