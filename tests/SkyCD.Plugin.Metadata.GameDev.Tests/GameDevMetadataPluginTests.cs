@@ -12,22 +12,22 @@ public sealed class GameDevMetadataPluginTests
     [Fact]
     public void Descriptor_claims_every_supported_extension_exactly_once()
     {
-        var descriptor = new GameDevMetadataPlugin().Descriptor;
+        var descriptor = new GameDevMetadataPlugin();
 
-        Assert.Equal(GameDevSchema.MetadataSchemaId, descriptor.SchemaId);
-        Assert.Equal(1, descriptor.SchemaVersion);
-        Assert.True(descriptor.Extensions.Count > 60);
-        Assert.Equal(descriptor.Extensions.Count,
-            descriptor.Extensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.All(descriptor.Extensions, extension => Assert.StartsWith(".", extension, StringComparison.Ordinal));
-        Assert.Empty(descriptor.ContentTypes);
-        Assert.False(descriptor.IsOptIn);
+        Assert.Equal(GameDevSchema.MetadataSchemaId, descriptor.OutputSchemaId);
+        Assert.Equal(1, descriptor.OutputSchemaVersion);
+        Assert.True(descriptor.FileExtensions.Count > 60);
+        Assert.Equal(descriptor.FileExtensions.Count,
+            descriptor.FileExtensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.All(descriptor.FileExtensions, extension => Assert.StartsWith(".", extension, StringComparison.Ordinal));
+        Assert.Empty(descriptor.FileContentTypes);
+        Assert.False(descriptor.IsFileOptIn);
     }
 
     [Fact]
     public void Descriptor_claims_shared_extensions_behind_the_probe()
     {
-        var claimed = new HashSet<string>(new GameDevMetadataPlugin().Descriptor.Extensions,
+        var claimed = new HashSet<string>(new GameDevMetadataPlugin().FileExtensions,
             StringComparer.OrdinalIgnoreCase);
 
         Assert.All(GameDevSchema.SharedExtensions, extension => Assert.Contains(extension, claimed));
@@ -445,7 +445,7 @@ public sealed class GameDevMetadataPluginTests
     [Fact]
     public async Task Every_claimed_extension_with_garbage_yields_no_exception()
     {
-        var extensions = new GameDevMetadataPlugin().Descriptor.Extensions;
+        var extensions = new GameDevMetadataPlugin().FileExtensions;
         var garbage = new byte[] { 0x00, 0x13, 0x37, 0x42, 0xFF, 0xFE, 0x7F, 0x00 };
 
         foreach (var extension in extensions)

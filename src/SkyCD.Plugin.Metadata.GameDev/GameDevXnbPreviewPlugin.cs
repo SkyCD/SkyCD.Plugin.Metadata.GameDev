@@ -18,14 +18,18 @@ public sealed class GameDevXnbPreviewPlugin : IMetadataGatherer
 {
     private const int PreviewPriority = 20;
 
-    public MediaDescriptor Descriptor =>
-        GameDevSchema.Preview with { Extensions = GameDevSchema.XnbExtensions, ContentTypes = GameDevSchema.ContentTypes, Priority = PreviewPriority };
+    public string OutputSchemaId => GameDevSchema.PreviewSchemaId;
+    public int OutputSchemaVersion => GameDevSchema.PreviewSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.PreviewPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => GameDevSchema.XnbExtensions;
+    public IReadOnlyList<string> FileContentTypes => GameDevSchema.ContentTypes;
+    public int FilePriority => PreviewPriority;
+    public bool IsFileOptIn => false;
 
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Game Dev Xnb Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 

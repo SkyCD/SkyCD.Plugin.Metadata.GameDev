@@ -20,15 +20,19 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// </remarks>
 public sealed class GameDevMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Game Dev Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     private const int ProviderPriority = 10;
 
-    public MediaDescriptor Descriptor =>
-        GameDevSchema.Metadata with { Extensions = GameDevSchema.Extensions, ContentTypes = GameDevSchema.ContentTypes, Priority = ProviderPriority };
+    public string OutputSchemaId => GameDevSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => GameDevSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => GameDevSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => GameDevSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => GameDevSchema.ContentTypes;
+    public int FilePriority => ProviderPriority;
+    public bool IsFileOptIn => false;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;

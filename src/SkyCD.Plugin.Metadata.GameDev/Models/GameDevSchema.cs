@@ -155,8 +155,16 @@ public static class GameDevSchema
     public static readonly IReadOnlyList<string> WickedExtensions = [".wiscene"];
     public static readonly IReadOnlyList<string> XnbExtensions = [".xnb"];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [GameDevSchema.ImageWidth] = "px",
+        [GameDevSchema.ImageHeight] = "px",
+        [GameDevSchema.TileWidth] = "px",
+        [GameDevSchema.TileHeight] = "px",
+        [GameDevSchema.ColorDepth] = "bit",
+        [GameDevSchema.TotalDuration] = "ms"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         GameDevSchema.Family,
         GameDevSchema.Format,
         GameDevSchema.FormatVersion,
@@ -208,17 +216,8 @@ public static class GameDevSchema
         GameDevSchema.AnimationNames,
         GameDevSchema.NameSamples,
         GameDevSchema.TilesetNames
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [GameDevSchema.ImageWidth] = "px",
-        [GameDevSchema.ImageHeight] = "px",
-        [GameDevSchema.TileWidth] = "px",
-        [GameDevSchema.TileHeight] = "px",
-        [GameDevSchema.ColorDepth] = "bit",
-        [GameDevSchema.TotalDuration] = "ms"
-    });
+    ];
 
     /// <summary>Schema for the image published by preview gatherers.</summary>
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion,
-        [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }
