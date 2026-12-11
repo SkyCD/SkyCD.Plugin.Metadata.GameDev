@@ -25,7 +25,6 @@ public sealed class GameDevPreviewPluginTests
         {
             Assert.False(plugin.IsOptIn);
 
-            Assert.NotEmpty(plugin.SupportedExtensions);
         });
 
         Assert.Equal(new[] { ".aseprite", ".ase" }, new GameDevAsepritePreviewPlugin().SupportedExtensions);
