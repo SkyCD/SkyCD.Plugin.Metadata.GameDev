@@ -19,10 +19,9 @@ public sealed class GameDevAsepritePreviewPlugin : IMetadataGatherer
     private const int PreviewPriority = 20;
 
     public MediaDescriptor Descriptor =>
-        new(GameDevSchema.AsepriteExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority);
+        GameDevSchema.Preview with { Extensions = GameDevSchema.AsepriteExtensions, ContentTypes = GameDevSchema.ContentTypes, Priority = PreviewPriority };
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Game Dev Aseprite Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;

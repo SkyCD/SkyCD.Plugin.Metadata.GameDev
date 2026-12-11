@@ -155,7 +155,7 @@ public static class GameDevSchema
     public static readonly IReadOnlyList<string> WickedExtensions = [".wiscene"];
     public static readonly IReadOnlyList<string> XnbExtensions = [".xnb"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
         GameDevSchema.Family,
         GameDevSchema.Format,
@@ -219,6 +219,6 @@ public static class GameDevSchema
     });
 
     /// <summary>Schema for the image published by preview gatherers.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion,
+    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion,
         [KnownPropertyKeys.Thumbnail]);
 }

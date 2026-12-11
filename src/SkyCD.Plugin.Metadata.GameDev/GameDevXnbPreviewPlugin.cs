@@ -19,10 +19,9 @@ public sealed class GameDevXnbPreviewPlugin : IMetadataGatherer
     private const int PreviewPriority = 20;
 
     public MediaDescriptor Descriptor =>
-        new(GameDevSchema.XnbExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority);
+        GameDevSchema.Preview with { Extensions = GameDevSchema.XnbExtensions, ContentTypes = GameDevSchema.ContentTypes, Priority = PreviewPriority };
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Game Dev Xnb Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;

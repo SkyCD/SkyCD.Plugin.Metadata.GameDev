@@ -20,10 +20,9 @@ public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
     private const int PreviewPriority = 20;
 
     public MediaDescriptor Descriptor =>
-        new(GameDevSchema.WickedExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority);
+        GameDevSchema.Preview with { Extensions = GameDevSchema.WickedExtensions, ContentTypes = GameDevSchema.ContentTypes, Priority = PreviewPriority };
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Game Dev Wicked Scene Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;

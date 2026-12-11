@@ -28,10 +28,9 @@ public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
     private readonly GameDevStructurePageRenderer renderer = new();
 
     public MediaDescriptor Descriptor =>
-        new(GameDevSchema.StructureExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority, IsOptIn: true);
+        GameDevSchema.Preview with { Extensions = GameDevSchema.StructureExtensions, ContentTypes = GameDevSchema.ContentTypes, Priority = PreviewPriority, IsOptIn = true };
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Game Dev Structure Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
