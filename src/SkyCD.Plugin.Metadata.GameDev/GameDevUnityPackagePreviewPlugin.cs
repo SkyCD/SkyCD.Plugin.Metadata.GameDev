@@ -46,17 +46,7 @@ public sealed class GameDevUnityPackagePreviewPlugin : IMetadataGatherer
         if (image is null || image.Length == 0)
             return Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ContentType(image), image);
+        properties[KnownPropertyKeys.Thumbnail] = image;
         return Task.FromResult(MetadataGatheringResult.Success(SourceId));
-    }
-
-    private static string ContentType(ReadOnlySpan<byte> image)
-    {
-        if (GameDevSource.StartsWith(image, 0x89, 0x50, 0x4E, 0x47))
-        {
-            return "image/png";
-        }
-
-        return GameDevSource.StartsWith(image, 0xFF, 0xD8) ? "image/jpeg" : "image/png";
     }
 }

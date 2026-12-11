@@ -56,8 +56,8 @@ public sealed class GameDevPreviewPluginTests
             ".unitypackage", package);
 
         var artifact = Assert.Single(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.True(artifact.Data.Span.SequenceEqual(png));
+
+        Assert.True(artifact.AsSpan().SequenceEqual(png));
     }
 
     [Fact]
@@ -78,8 +78,8 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevUnrealPreviewPlugin(), ".uasset", package);
 
         var artifact = Assert.Single(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.True(artifact.Data.Span.SequenceEqual(thumbnail));
+
+        Assert.True(artifact.AsSpan().SequenceEqual(thumbnail));
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevUnrealPreviewPlugin(), ".umap", package);
 
         var artifact = Assert.Single(result);
-        Assert.Equal("image/jpeg", artifact.ContentType);
+
     }
 
     [Fact]
@@ -102,8 +102,8 @@ public sealed class GameDevPreviewPluginTests
             ".wiscene", scene);
 
         var artifact = Assert.Single(result);
-        Assert.Equal("image/jpeg", artifact.ContentType);
-        Assert.True(artifact.Data.Span.SequenceEqual(jpeg));
+
+        Assert.True(artifact.AsSpan().SequenceEqual(jpeg));
     }
 
     [Fact]
@@ -123,8 +123,8 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevXnbPreviewPlugin(), ".xnb", xnb);
 
         var artifact = Assert.Single(result);
-        Assert.StartsWith("image/", artifact.ContentType, StringComparison.Ordinal);
-        Assert.True(artifact.Data.Length > 0);
+
+        Assert.True(artifact.Length > 0);
     }
 
     [Fact]
@@ -152,9 +152,9 @@ public sealed class GameDevPreviewPluginTests
         var result = await GameDevTestHarness.PreviewAsync(new GameDevStructurePreviewPlugin(), ".tscn", scene);
 
         var artifact = Assert.Single(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.True(artifact.Data.Length > 8);
-        Assert.Equal(0x89, artifact.Data.Span[0]);
+
+        Assert.True(artifact.Length > 8);
+        Assert.Equal(0x89, artifact[0]);
     }
 
     [Fact]

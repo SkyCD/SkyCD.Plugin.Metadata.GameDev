@@ -17,10 +17,10 @@ internal static class GameDevTestHarness
     internal static Task<Dictionary<string, object>> ExtractAsync(string extension, string text) =>
         ExtractAsync(extension, GameDevFixtures.Utf8(text));
 
-    internal static async Task<MediaPreviewArtifact[]> PreviewAsync(IMetadataGatherer plugin, string extension, byte[] data)
+    internal static async Task<byte[][]> PreviewAsync(IMetadataGatherer plugin, string extension, byte[] data)
     {
         var values = await GatherAsync(plugin, extension, data).ConfigureAwait(false);
-        return values.TryGetValue(KnownPropertyKeys.Thumbnail, out var value) && value is MediaPreviewArtifact image
+        return values.TryGetValue(KnownPropertyKeys.Thumbnail, out var value) && value is byte[] image
             ? [image]
             : [];
     }

@@ -51,7 +51,7 @@ public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
         if (image is null || image.Length == 0)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(JpegContentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = image;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

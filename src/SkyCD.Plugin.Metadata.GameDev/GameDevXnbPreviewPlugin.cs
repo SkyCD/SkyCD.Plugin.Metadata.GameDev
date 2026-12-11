@@ -49,13 +49,13 @@ public sealed class GameDevXnbPreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        var image = MonoGameReader.TryRender(data, out var contentType);
+        var image = MonoGameReader.TryRender(data, out _);
         input.Progress?.Report(new MediaProgress(1));
 
         if (image is null || image.Length == 0)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(contentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = image;
         return MetadataGatheringResult.Success(SourceId);
     }
 }
