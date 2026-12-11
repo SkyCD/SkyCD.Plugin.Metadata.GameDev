@@ -20,10 +20,8 @@ namespace SkyCD.Plugin.Metadata.GameDev.Models;
 public static class GameDevSchema
 {
     public const string MetadataSchemaId = "skycd.gamedev.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.gamedev.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Family = "Family";
     public const string Format = "Format";
@@ -155,69 +153,5 @@ public static class GameDevSchema
     public static readonly IReadOnlyList<string> WickedExtensions = [".wiscene"];
     public static readonly IReadOnlyList<string> XnbExtensions = [".xnb"];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [GameDevSchema.ImageWidth] = "px",
-        [GameDevSchema.ImageHeight] = "px",
-        [GameDevSchema.TileWidth] = "px",
-        [GameDevSchema.TileHeight] = "px",
-        [GameDevSchema.ColorDepth] = "bit",
-        [GameDevSchema.TotalDuration] = "ms"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        GameDevSchema.Family,
-        GameDevSchema.Format,
-        GameDevSchema.FormatVersion,
-        GameDevSchema.EngineVersion,
-        GameDevSchema.Application,
-        GameDevSchema.ProjectName,
-        GameDevSchema.ItemName,
-        GameDevSchema.MetaGuid,
-        GameDevSchema.ImporterType,
-        GameDevSchema.Compiled,
-        GameDevSchema.Cooked,
-        GameDevSchema.Valid,
-        GameDevSchema.ScanIncomplete,
-        GameDevSchema.NodeCount,
-        GameDevSchema.EntityCount,
-        GameDevSchema.InstanceCount,
-        GameDevSchema.ObjectCount,
-        GameDevSchema.SceneCount,
-        GameDevSchema.LevelCount,
-        GameDevSchema.LayerCount,
-        GameDevSchema.TileLayerCount,
-        GameDevSchema.ObjectGroupCount,
-        GameDevSchema.FrameCount,
-        GameDevSchema.TagCount,
-        GameDevSchema.AssetCount,
-        GameDevSchema.ResourceCount,
-        GameDevSchema.ImportCount,
-        GameDevSchema.ExportCount,
-        GameDevSchema.FileCount,
-        GameDevSchema.ScriptCount,
-        GameDevSchema.LabelCount,
-        GameDevSchema.CharacterCount,
-        GameDevSchema.TrackCount,
-        GameDevSchema.ClipCount,
-        GameDevSchema.ChunkCount,
-        GameDevSchema.BlockCount,
-        GameDevSchema.ClassCount,
-        GameDevSchema.ImageWidth,
-        GameDevSchema.ImageHeight,
-        GameDevSchema.MapWidth,
-        GameDevSchema.MapHeight,
-        GameDevSchema.TileWidth,
-        GameDevSchema.TileHeight,
-        GameDevSchema.ColorMode,
-        GameDevSchema.ColorDepth,
-        GameDevSchema.TotalDuration,
-        GameDevSchema.Loop,
-        GameDevSchema.HasThumbnail,
-        GameDevSchema.AnimationNames,
-        GameDevSchema.NameSamples,
-        GameDevSchema.TilesetNames
-    ];
-
     /// <summary>Schema for the image published by preview gatherers.</summary>
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

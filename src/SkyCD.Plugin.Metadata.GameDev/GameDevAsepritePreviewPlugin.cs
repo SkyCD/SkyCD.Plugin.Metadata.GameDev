@@ -18,16 +18,12 @@ public sealed class GameDevAsepritePreviewPlugin : IMetadataGatherer
 {
     private const int PreviewPriority = 20;
 
-    public string OutputSchemaId => GameDevSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => GameDevSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => GameDevSchema.AsepriteExtensions;
     public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
     public int GatheringPriority => PreviewPriority;
     public bool IsOptIn => false;
 
-    public string SourceId => OutputSchemaId;
+    public string SourceId => GameDevSchema.PreviewSchemaId;
     public string DisplayName => "Game Dev Aseprite Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,

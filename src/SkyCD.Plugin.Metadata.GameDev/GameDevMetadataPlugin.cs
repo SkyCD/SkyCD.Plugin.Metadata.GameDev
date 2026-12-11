@@ -20,15 +20,11 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// </remarks>
 public sealed class GameDevMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => GameDevSchema.MetadataSchemaId;
     public string DisplayName => "Game Dev Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     private const int ProviderPriority = 10;
 
-    public string OutputSchemaId => GameDevSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => GameDevSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => GameDevSchema.MetadataUnits;
     public IReadOnlyList<string> SupportedExtensions => GameDevSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
     public int GatheringPriority => ProviderPriority;

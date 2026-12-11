@@ -27,16 +27,12 @@ public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
 
     private readonly GameDevStructurePageRenderer renderer = new();
 
-    public string OutputSchemaId => GameDevSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => GameDevSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => GameDevSchema.StructureExtensions;
     public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
     public int GatheringPriority => PreviewPriority;
     public bool IsOptIn => true;
 
-    public string SourceId => OutputSchemaId;
+    public string SourceId => GameDevSchema.PreviewSchemaId;
     public string DisplayName => "Game Dev Structure Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,

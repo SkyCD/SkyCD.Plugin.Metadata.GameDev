@@ -14,8 +14,8 @@ public sealed class GameDevMetadataPluginTests
     {
         var descriptor = new GameDevMetadataPlugin();
 
-        Assert.Equal(GameDevSchema.MetadataSchemaId, descriptor.OutputSchemaId);
-        Assert.Equal(1, descriptor.OutputSchemaVersion);
+
+
         Assert.True(descriptor.SupportedExtensions.Count > 60);
         Assert.Equal(descriptor.SupportedExtensions.Count,
             descriptor.SupportedExtensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());

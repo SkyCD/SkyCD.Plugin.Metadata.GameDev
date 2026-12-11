@@ -24,7 +24,7 @@ public sealed class GameDevPreviewPluginTests
         Assert.All(plugins, plugin =>
         {
             Assert.False(plugin.IsOptIn);
-            Assert.Equal(GameDevSchema.PreviewSchemaId, plugin.OutputSchemaId);
+
             Assert.NotEmpty(plugin.SupportedExtensions);
         });
 
@@ -45,7 +45,7 @@ public sealed class GameDevPreviewPluginTests
         Assert.Contains(".uproject", descriptor.SupportedExtensions);
         Assert.Contains(".unity", descriptor.SupportedExtensions);
         Assert.Contains(".c3p", descriptor.SupportedExtensions);
-        Assert.Equal(GameDevSchema.PreviewSchemaId, descriptor.OutputSchemaId);
+
     }
 
     [Fact]
