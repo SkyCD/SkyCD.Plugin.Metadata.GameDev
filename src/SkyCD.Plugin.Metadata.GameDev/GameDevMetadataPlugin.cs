@@ -20,19 +20,17 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// </remarks>
 public sealed class GameDevMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => GameDevSchema.MetadataSchemaId;
     public string DisplayName => "Game Dev Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     private const int ProviderPriority = 10;
 
-    public MediaDescriptor Descriptor =>
-        new(GameDevSchema.Extensions, GameDevSchema.ContentTypes, GameDevSchema.Metadata,
-            Priority: ProviderPriority);
+    public IReadOnlyList<string> SupportedExtensions => GameDevSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -41,7 +39,7 @@ public sealed class GameDevMetadataPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         var facts = await GameDevReader.ReadAsync(System.IO.Path.GetExtension(input.FileName)!, input.Stream,

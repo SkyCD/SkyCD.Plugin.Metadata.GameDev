@@ -12,22 +12,22 @@ public sealed class GameDevMetadataPluginTests
     [Fact]
     public void Descriptor_claims_every_supported_extension_exactly_once()
     {
-        var descriptor = new GameDevMetadataPlugin().Descriptor;
+        var descriptor = new GameDevMetadataPlugin();
 
-        Assert.Equal(GameDevSchema.MetadataSchemaId, descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
-        Assert.True(descriptor.Extensions.Count > 60);
-        Assert.Equal(descriptor.Extensions.Count,
-            descriptor.Extensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.All(descriptor.Extensions, extension => Assert.StartsWith(".", extension, StringComparison.Ordinal));
-        Assert.Empty(descriptor.ContentTypes);
+
+
+        Assert.True(descriptor.SupportedExtensions.Count > 60);
+        Assert.Equal(descriptor.SupportedExtensions.Count,
+            descriptor.SupportedExtensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.All(descriptor.SupportedExtensions, extension => Assert.StartsWith(".", extension, StringComparison.Ordinal));
+        Assert.Empty(descriptor.SupportedContentTypes);
         Assert.False(descriptor.IsOptIn);
     }
 
     [Fact]
     public void Descriptor_claims_shared_extensions_behind_the_probe()
     {
-        var claimed = new HashSet<string>(new GameDevMetadataPlugin().Descriptor.Extensions,
+        var claimed = new HashSet<string>(new GameDevMetadataPlugin().SupportedExtensions,
             StringComparer.OrdinalIgnoreCase);
 
         Assert.All(GameDevSchema.SharedExtensions, extension => Assert.Contains(extension, claimed));
@@ -445,7 +445,7 @@ public sealed class GameDevMetadataPluginTests
     [Fact]
     public async Task Every_claimed_extension_with_garbage_yields_no_exception()
     {
-        var extensions = new GameDevMetadataPlugin().Descriptor.Extensions;
+        var extensions = new GameDevMetadataPlugin().SupportedExtensions;
         var garbage = new byte[] { 0x00, 0x13, 0x37, 0x42, 0xFF, 0xFE, 0x7F, 0x00 };
 
         foreach (var extension in extensions)

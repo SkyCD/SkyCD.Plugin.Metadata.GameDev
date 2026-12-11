@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -19,17 +19,15 @@ public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
 
     private const int PreviewPriority = 20;
 
-    public MediaDescriptor Descriptor =>
-        new(GameDevSchema.WickedExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority);
+    public IReadOnlyList<string> SupportedExtensions => GameDevSchema.WickedExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
+    public int GatheringPriority => PreviewPriority;
+    public bool IsOptIn => false;
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => GameDevSchema.PreviewSchemaId;
     public string DisplayName => "Game Dev Wicked Scene Preview";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -38,7 +36,7 @@ public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
 
@@ -53,7 +51,7 @@ public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
         if (image is null || image.Length == 0)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(JpegContentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = image;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

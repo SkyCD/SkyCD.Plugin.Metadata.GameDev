@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -27,17 +27,15 @@ public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
 
     private readonly GameDevStructurePageRenderer renderer = new();
 
-    public MediaDescriptor Descriptor =>
-        new(GameDevSchema.StructureExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority, IsOptIn: true);
+    public IReadOnlyList<string> SupportedExtensions => GameDevSchema.StructureExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
+    public int GatheringPriority => PreviewPriority;
+    public bool IsOptIn => true;
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => GameDevSchema.PreviewSchemaId;
     public string DisplayName => "Game Dev Structure Preview";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -46,7 +44,7 @@ public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
 
@@ -67,7 +65,7 @@ public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(ThumbnailContentType, png);
+        properties[KnownPropertyKeys.Thumbnail] = png;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

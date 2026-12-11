@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -20,10 +20,8 @@ namespace SkyCD.Plugin.Metadata.GameDev.Models;
 public static class GameDevSchema
 {
     public const string MetadataSchemaId = "skycd.gamedev.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.gamedev.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Family = "Family";
     public const string Format = "Format";
@@ -155,62 +153,5 @@ public static class GameDevSchema
     public static readonly IReadOnlyList<string> WickedExtensions = [".wiscene"];
     public static readonly IReadOnlyList<string> XnbExtensions = [".xnb"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new(GameDevSchema.Family),
-        new(GameDevSchema.Format),
-        new(GameDevSchema.FormatVersion),
-        new(GameDevSchema.EngineVersion),
-        new(GameDevSchema.Application),
-        new(GameDevSchema.ProjectName),
-        new(GameDevSchema.ItemName),
-        new(GameDevSchema.MetaGuid),
-        new(GameDevSchema.ImporterType),
-        new(GameDevSchema.Compiled),
-        new(GameDevSchema.Cooked),
-        new(GameDevSchema.Valid),
-        new(GameDevSchema.ScanIncomplete),
-        new(GameDevSchema.NodeCount),
-        new(GameDevSchema.EntityCount),
-        new(GameDevSchema.InstanceCount),
-        new(GameDevSchema.ObjectCount),
-        new(GameDevSchema.SceneCount),
-        new(GameDevSchema.LevelCount),
-        new(GameDevSchema.LayerCount),
-        new(GameDevSchema.TileLayerCount),
-        new(GameDevSchema.ObjectGroupCount),
-        new(GameDevSchema.FrameCount),
-        new(GameDevSchema.TagCount),
-        new(GameDevSchema.AssetCount),
-        new(GameDevSchema.ResourceCount),
-        new(GameDevSchema.ImportCount),
-        new(GameDevSchema.ExportCount),
-        new(GameDevSchema.FileCount),
-        new(GameDevSchema.ScriptCount),
-        new(GameDevSchema.LabelCount),
-        new(GameDevSchema.CharacterCount),
-        new(GameDevSchema.TrackCount),
-        new(GameDevSchema.ClipCount),
-        new(GameDevSchema.ChunkCount),
-        new(GameDevSchema.BlockCount),
-        new(GameDevSchema.ClassCount),
-        new(GameDevSchema.ImageWidth, "px"),
-        new(GameDevSchema.ImageHeight, "px"),
-        new(GameDevSchema.MapWidth),
-        new(GameDevSchema.MapHeight),
-        new(GameDevSchema.TileWidth, "px"),
-        new(GameDevSchema.TileHeight, "px"),
-        new(GameDevSchema.ColorMode),
-        new(GameDevSchema.ColorDepth, "bit"),
-        new(GameDevSchema.TotalDuration, "ms"),
-        new(GameDevSchema.Loop),
-        new(GameDevSchema.HasThumbnail),
-        new(GameDevSchema.AnimationNames),
-        new(GameDevSchema.NameSamples),
-        new(GameDevSchema.TilesetNames)
-    ]);
-
     /// <summary>Schema for the image published by preview gatherers.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion,
-        [new(KnownPropertyKeys.Thumbnail)]);
 }

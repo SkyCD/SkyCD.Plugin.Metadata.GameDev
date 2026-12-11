@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -21,17 +21,15 @@ public sealed class GameDevUnrealPreviewPlugin : IMetadataGatherer
 
     private const int PreviewPriority = 20;
 
-    public MediaDescriptor Descriptor =>
-        new(GameDevSchema.UnrealExtensions, GameDevSchema.ContentTypes, GameDevSchema.Preview,
-            Priority: PreviewPriority);
+    public IReadOnlyList<string> SupportedExtensions => GameDevSchema.UnrealExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
+    public int GatheringPriority => PreviewPriority;
+    public bool IsOptIn => false;
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => GameDevSchema.PreviewSchemaId;
     public string DisplayName => "Game Dev Unreal Preview";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -40,7 +38,7 @@ public sealed class GameDevUnrealPreviewPlugin : IMetadataGatherer
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
 
@@ -62,10 +60,7 @@ public sealed class GameDevUnrealPreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        var contentType = GameDevSource.StartsWith(image, 0x89, 0x50, 0x4E, 0x47)
-            ? PngContentType
-            : JpegContentType;
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(contentType, image);
+        properties[KnownPropertyKeys.Thumbnail] = image;
         return MetadataGatheringResult.Success(SourceId);
     }
 }
