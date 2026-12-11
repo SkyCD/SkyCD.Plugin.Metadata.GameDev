@@ -29,10 +29,10 @@ public sealed class GameDevMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => GameDevSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => GameDevSchema.MetadataUnits;
-    public IReadOnlyList<string> FileExtensions => GameDevSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => GameDevSchema.ContentTypes;
-    public int FilePriority => ProviderPriority;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => GameDevSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
+    public int GatheringPriority => ProviderPriority;
+    public bool IsOptIn => false;
 
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;

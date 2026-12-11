@@ -16,18 +16,18 @@ public sealed class GameDevMetadataPluginTests
 
         Assert.Equal(GameDevSchema.MetadataSchemaId, descriptor.OutputSchemaId);
         Assert.Equal(1, descriptor.OutputSchemaVersion);
-        Assert.True(descriptor.FileExtensions.Count > 60);
-        Assert.Equal(descriptor.FileExtensions.Count,
-            descriptor.FileExtensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.All(descriptor.FileExtensions, extension => Assert.StartsWith(".", extension, StringComparison.Ordinal));
-        Assert.Empty(descriptor.FileContentTypes);
-        Assert.False(descriptor.IsFileOptIn);
+        Assert.True(descriptor.SupportedExtensions.Count > 60);
+        Assert.Equal(descriptor.SupportedExtensions.Count,
+            descriptor.SupportedExtensions.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.All(descriptor.SupportedExtensions, extension => Assert.StartsWith(".", extension, StringComparison.Ordinal));
+        Assert.Empty(descriptor.SupportedContentTypes);
+        Assert.False(descriptor.IsOptIn);
     }
 
     [Fact]
     public void Descriptor_claims_shared_extensions_behind_the_probe()
     {
-        var claimed = new HashSet<string>(new GameDevMetadataPlugin().FileExtensions,
+        var claimed = new HashSet<string>(new GameDevMetadataPlugin().SupportedExtensions,
             StringComparer.OrdinalIgnoreCase);
 
         Assert.All(GameDevSchema.SharedExtensions, extension => Assert.Contains(extension, claimed));
@@ -445,7 +445,7 @@ public sealed class GameDevMetadataPluginTests
     [Fact]
     public async Task Every_claimed_extension_with_garbage_yields_no_exception()
     {
-        var extensions = new GameDevMetadataPlugin().FileExtensions;
+        var extensions = new GameDevMetadataPlugin().SupportedExtensions;
         var garbage = new byte[] { 0x00, 0x13, 0x37, 0x42, 0xFF, 0xFE, 0x7F, 0x00 };
 
         foreach (var extension in extensions)

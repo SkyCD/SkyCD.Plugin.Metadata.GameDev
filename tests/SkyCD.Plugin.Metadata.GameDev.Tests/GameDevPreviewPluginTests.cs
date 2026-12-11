@@ -23,16 +23,16 @@ public sealed class GameDevPreviewPluginTests
 
         Assert.All(plugins, plugin =>
         {
-            Assert.False(plugin.IsFileOptIn);
+            Assert.False(plugin.IsOptIn);
             Assert.Equal(GameDevSchema.PreviewSchemaId, plugin.OutputSchemaId);
-            Assert.NotEmpty(plugin.FileExtensions);
+            Assert.NotEmpty(plugin.SupportedExtensions);
         });
 
-        Assert.Equal(new[] { ".aseprite", ".ase" }, new GameDevAsepritePreviewPlugin().FileExtensions);
-        Assert.Equal(new[] { ".unitypackage" }, new GameDevUnityPackagePreviewPlugin().FileExtensions);
-        Assert.Equal(new[] { ".uasset", ".umap" }, new GameDevUnrealPreviewPlugin().FileExtensions);
-        Assert.Equal(new[] { ".wiscene" }, new GameDevWickedScenePreviewPlugin().FileExtensions);
-        Assert.Equal(new[] { ".xnb" }, new GameDevXnbPreviewPlugin().FileExtensions);
+        Assert.Equal(new[] { ".aseprite", ".ase" }, new GameDevAsepritePreviewPlugin().SupportedExtensions);
+        Assert.Equal(new[] { ".unitypackage" }, new GameDevUnityPackagePreviewPlugin().SupportedExtensions);
+        Assert.Equal(new[] { ".uasset", ".umap" }, new GameDevUnrealPreviewPlugin().SupportedExtensions);
+        Assert.Equal(new[] { ".wiscene" }, new GameDevWickedScenePreviewPlugin().SupportedExtensions);
+        Assert.Equal(new[] { ".xnb" }, new GameDevXnbPreviewPlugin().SupportedExtensions);
     }
 
     [Fact]
@@ -40,11 +40,11 @@ public sealed class GameDevPreviewPluginTests
     {
         var descriptor = new GameDevStructurePreviewPlugin();
 
-        Assert.True(descriptor.IsFileOptIn);
-        Assert.Contains(".tscn", descriptor.FileExtensions);
-        Assert.Contains(".uproject", descriptor.FileExtensions);
-        Assert.Contains(".unity", descriptor.FileExtensions);
-        Assert.Contains(".c3p", descriptor.FileExtensions);
+        Assert.True(descriptor.IsOptIn);
+        Assert.Contains(".tscn", descriptor.SupportedExtensions);
+        Assert.Contains(".uproject", descriptor.SupportedExtensions);
+        Assert.Contains(".unity", descriptor.SupportedExtensions);
+        Assert.Contains(".c3p", descriptor.SupportedExtensions);
         Assert.Equal(GameDevSchema.PreviewSchemaId, descriptor.OutputSchemaId);
     }
 

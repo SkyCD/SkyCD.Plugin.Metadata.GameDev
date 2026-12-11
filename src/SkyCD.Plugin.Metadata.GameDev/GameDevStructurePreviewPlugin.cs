@@ -31,10 +31,10 @@ public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
     public int OutputSchemaVersion => GameDevSchema.PreviewSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => GameDevSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => GameDevSchema.StructureExtensions;
-    public IReadOnlyList<string> FileContentTypes => GameDevSchema.ContentTypes;
-    public int FilePriority => PreviewPriority;
-    public bool IsFileOptIn => true;
+    public IReadOnlyList<string> SupportedExtensions => GameDevSchema.StructureExtensions;
+    public IReadOnlyList<string> SupportedContentTypes => GameDevSchema.ContentTypes;
+    public int GatheringPriority => PreviewPriority;
+    public bool IsOptIn => true;
 
     public string SourceId => OutputSchemaId;
     public string DisplayName => "Game Dev Structure Preview";
