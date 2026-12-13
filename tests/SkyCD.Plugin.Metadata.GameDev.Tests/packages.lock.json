@@ -151,9 +151,6 @@
         "dependencies": {
           "AsepriteDotNet": "[1.9.1, )",
           "SkiaSharp": "[3.119.4, )",
-          "SkiaSharp.NativeAssets.Linux": "[3.119.4, )",
-          "SkiaSharp.NativeAssets.Win32": "[3.119.4, )",
-          "SkiaSharp.NativeAssets.macOS": "[3.119.4, )",
           "SkyCD.Plugin.Imaging": "[0.1.0, )",
           "SkyCD.SDK": "[3.0.0-alpha.67, 3.0.0-alpha.67]"
         }
