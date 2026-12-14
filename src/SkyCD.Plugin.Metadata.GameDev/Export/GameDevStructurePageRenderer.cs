@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.Plugin.Imaging;
+using SkyCD.Media.Imaging;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Export;
