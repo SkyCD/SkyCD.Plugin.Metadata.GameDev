@@ -125,5 +125,5 @@ asset.
 
 ## License
 
-[MIT](LICENSE). Bundled dependencies ([AsepriteDotNet](https://github.com/AristurtleDev/AsepriteDotNet),
+Bundled dependencies ([AsepriteDotNet](https://github.com/AristurtleDev/AsepriteDotNet),
 [SkiaSharp](https://github.com/mono/SkiaSharp), SkyCD.Media.Imaging) retain their own licenses.
