@@ -30,7 +30,7 @@ internal static class GameDevTestHarness
         var name = "fixture" + extension;
         using var input = new MetadataGatheringInput(name, new MemoryStream(data, writable: false));
         var values = new Dictionary<string, object>(StringComparer.Ordinal);
-        await plugin.GatherAsync(MetadataTarget.Text(name), values, input, CancellationToken.None).ConfigureAwait(false);
+        await plugin.GatherAsync(input, values, CancellationToken.None).ConfigureAwait(false);
         return values;
     }
 
