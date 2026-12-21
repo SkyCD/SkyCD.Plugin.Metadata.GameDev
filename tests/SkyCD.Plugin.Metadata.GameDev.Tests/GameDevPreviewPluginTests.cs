@@ -2,7 +2,7 @@ using System;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Export;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Tests;
@@ -12,7 +12,7 @@ public sealed class GameDevPreviewPluginTests
     [Fact]
     public void Pixel_preview_descriptors_are_standard_and_claim_only_their_own_extensions()
     {
-        IMetadataGatherer[] plugins =
+        IMetadataGathererCapability[] plugins =
         [
             new GameDevAsepritePreviewPlugin(),
             new GameDevUnityPackagePreviewPlugin(),

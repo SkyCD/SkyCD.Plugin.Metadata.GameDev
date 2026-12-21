@@ -1,10 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Tests;
 
@@ -17,7 +17,7 @@ internal static class GameDevTestHarness
     internal static Task<Dictionary<string, object>> ExtractAsync(string extension, string text) =>
         ExtractAsync(extension, GameDevFixtures.Utf8(text));
 
-    internal static async Task<byte[][]> PreviewAsync(IMetadataGatherer plugin, string extension, byte[] data)
+    internal static async Task<byte[][]> PreviewAsync(IMetadataGathererCapability plugin, string extension, byte[] data)
     {
         var values = await GatherAsync(plugin, extension, data).ConfigureAwait(false);
         return values.TryGetValue(KnownPropertyKeys.Thumbnail, out var value) && value is byte[] image
@@ -25,7 +25,7 @@ internal static class GameDevTestHarness
             : [];
     }
 
-    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer plugin, string extension, byte[] data)
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability plugin, string extension, byte[] data)
     {
         var name = "fixture" + extension;
         using var input = new MetadataGatheringInput(name, new MemoryStream(data, writable: false));

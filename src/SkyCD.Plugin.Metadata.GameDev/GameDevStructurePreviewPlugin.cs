@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Export;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.Plugin.Metadata.GameDev.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev;
 
@@ -19,7 +19,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// stores; it is drawn only when a caller asks for a larger view. A file that does not match its extension
 /// yields no artifact.
 /// </remarks>
-public sealed class GameDevStructurePreviewPlugin : IMetadataGatherer
+public sealed class GameDevStructurePreviewPlugin : IMetadataGathererCapability
 {
     internal const string ThumbnailContentType = "image/png";
 

@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.Plugin.Metadata.GameDev.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev;
 
@@ -13,7 +13,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// Publishes the JPEG thumbnail a Wicked Engine scene embeds after its header. Only the header and the declared
 /// thumbnail bytes are read, so a large scene never has to fit in the read budget.
 /// </summary>
-public sealed class GameDevWickedScenePreviewPlugin : IMetadataGatherer
+public sealed class GameDevWickedScenePreviewPlugin : IMetadataGathererCapability
 {
     internal const string JpegContentType = "image/jpeg";
 
