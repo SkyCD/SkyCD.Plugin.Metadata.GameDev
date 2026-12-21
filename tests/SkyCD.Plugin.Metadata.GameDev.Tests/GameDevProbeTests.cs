@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
-using SkyCD.SDK.Capabilities.Media;
+
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.GameDev.Tests;

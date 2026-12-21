@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.Plugin.Metadata.GameDev.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev;
 
@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// sprite that draws its artwork on named layers still shows that artwork; transparent pixels keep a PNG,
 /// while an opaque first frame is stored as JPEG.
 /// </summary>
-public sealed class GameDevAsepritePreviewPlugin : IMetadataGatherer
+public sealed class GameDevAsepritePreviewPlugin : IMetadataGathererCapability
 {
     private const int PreviewPriority = 20;
 

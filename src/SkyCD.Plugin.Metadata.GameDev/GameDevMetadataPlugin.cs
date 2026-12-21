@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.Plugin.Metadata.GameDev.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev;
 
@@ -18,7 +18,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// content that does not match the extension at all yields no result. Both cases leave the rest of the
 /// cataloguing pass untouched.
 /// </remarks>
-public sealed class GameDevMetadataPlugin : IMetadataGatherer
+public sealed class GameDevMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => GameDevSchema.MetadataSchemaId;
     public string DisplayName => "Game Dev Metadata";

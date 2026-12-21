@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.Plugin.Metadata.GameDev.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev;
 
@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// through unchanged; a package without a thumbnail table, or with an entry that does not validate against the
 /// file length, yields no artifact.
 /// </summary>
-public sealed class GameDevUnrealPreviewPlugin : IMetadataGatherer
+public sealed class GameDevUnrealPreviewPlugin : IMetadataGathererCapability
 {
     internal const string PngContentType = "image/png";
     internal const string JpegContentType = "image/jpeg";

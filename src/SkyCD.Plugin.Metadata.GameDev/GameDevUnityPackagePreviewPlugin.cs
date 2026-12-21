@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.GameDev.Models;
 using SkyCD.Plugin.Metadata.GameDev.Parsing;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.GameDev;
 
@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.GameDev;
 /// package carries several assets. The image is passed through unchanged unless it exceeds the thumbnail
 /// bound, so no asset inside the package is decoded, imported or written.
 /// </summary>
-public sealed class GameDevUnityPackagePreviewPlugin : IMetadataGatherer
+public sealed class GameDevUnityPackagePreviewPlugin : IMetadataGathererCapability
 {
     private const int PreviewPriority = 20;
 
